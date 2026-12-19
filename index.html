@@ -6,6 +6,9 @@
   <title>NeedleDrop: TV Party Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Firebase Realtime Database SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -704,7 +707,7 @@
     <div class="toybox-card p-5 w-full max-w-sm pop-in">
       <h3 class="font-display text-xl font-bold text-plum mb-1">Cross-Phone Cloud Sync</h3>
       <p class="text-xs font-bold text-plum/70 mb-3">
-        Works locally out of the box (BroadcastChannel + localStorage + Pass &amp; Play). Paste your optional Firebase Realtime DB URL for separate phones over Wi-Fi:
+        Connected automatically via your Firebase Realtime Database so every family member's phone buzzes in over Wi-Fi or cellular:
       </p>
       <input id="fb-url-input" type="text" placeholder="https://your-app.firebaseio.com"
         class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border-[3px] border-plum text-plum text-xs font-bold mb-3" />
@@ -756,8 +759,13 @@
       { title: 'Thriller', artist: 'Michael Jackson', theme: 'Halloween songs', art: 'https://placehold.co/100x100/2A0B52/FF9F2E?text=👻' }
     ];
 
+    /* ==================== FIREBASE REALTIME DATABASE CONFIG ==================== */
+    const DEFAULT_FIREBASE_URL = 'https://needledrop-38d18-default-rtdb.firebaseio.com';
+    let fbDb = null;
+    let fbEventsRef = null;
+
     const state = {
-      mode: 'home', roomCode: '', firebaseUrl: '',
+      mode: 'home', roomCode: '', firebaseUrl: localStorage.getItem('needledrop_fb_url') || DEFAULT_FIREBASE_URL,
       players: [], themeTags: ['80s music', '2020s pop', 'Disney songs'],
       playOrder: 'shuffled', cleanOnly: true, finaleSongs: 3,
       trackPools: {}, roundIdx: 0, songInRound: 0,
@@ -774,26 +782,72 @@
     const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('needledrop_party_v3') : null;
     let sfxCtx = null, synthInt = null, clipTickInt = null;
 
-    if (bc) {
-      bc.onmessage = (e) => {
-        const msg = e.data || {};
-        if (state.mode === 'tv' && msg.room === state.roomCode) {
-          if (msg.type === 'hype') spawnHype(msg.emoji);
-          if (msg.type === 'join' && state.players.length < 6) {
-            state.players.push(createPlayer(msg.name, msg.avatar, msg.playerType));
-            renderLobbyPlayers(); playBuzzerSound(state.players.length - 1); spawnHype('🎉');
-          }
-          if (msg.type === 'buzz') {
-            const idx = state.players.findIndex(p => p.name.toLowerCase() === (msg.name || '').toLowerCase());
-            if (idx >= 0) handleBuzzIn(idx);
-          }
-          if (msg.type === 'answer' && state.buzzedPlayerIdx >= 0) {
-            document.getElementById('ans-text-input').value = msg.text;
-            state.usedBlindMode = true;
-            submitBlindAnswer();
-          }
+    function initFirebase(url) {
+      const cleanUrl = (url || '').trim().replace(/\/+$/, '');
+      if (!cleanUrl || typeof firebase === 'undefined') { fbDb = null; return false; }
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({ databaseURL: cleanUrl });
         }
-      };
+        fbDb = firebase.database(firebase.apps[0]);
+        state.firebaseUrl = cleanUrl;
+        return true;
+      } catch (e) {
+        console.warn('Firebase init error:', e);
+        fbDb = null;
+        return false;
+      }
+    }
+
+    function sendRoomEvent(msg) {
+      if (bc) bc.postMessage(msg);
+      if (fbDb && msg.room) {
+        try {
+          fbDb.ref(`rooms/${msg.room}/events`).push({ ...msg, ts: Date.now() });
+        } catch (e) {
+          console.warn('Firebase push failed:', e);
+        }
+      }
+    }
+
+    function handleIncomingRoomEvent(msg) {
+      if (!msg || state.mode !== 'tv' || msg.room !== state.roomCode) return;
+      if (msg.type === 'hype') spawnHype(msg.emoji);
+      if (msg.type === 'join' && state.players.length < 6) {
+        if (state.players.some(p => p.name.toLowerCase() === (msg.name || '').toLowerCase())) return;
+        state.players.push(createPlayer(msg.name, msg.avatar, msg.playerType));
+        renderLobbyPlayers(); playBuzzerSound(state.players.length - 1); spawnHype('🎉');
+        showToast(`${msg.name} joined the game!`);
+      }
+      if (msg.type === 'buzz') {
+        const idx = state.players.findIndex(p => p.name.toLowerCase() === (msg.name || '').toLowerCase());
+        if (idx >= 0) handleBuzzIn(idx);
+      }
+      if (msg.type === 'answer' && state.buzzedPlayerIdx >= 0) {
+        document.getElementById('ans-text-input').value = msg.text;
+        state.usedBlindMode = true;
+        submitBlindAnswer();
+      }
+    }
+
+    function listenToRoomOnTV(roomCode) {
+      if (fbEventsRef) { try { fbEventsRef.off(); } catch (e) {} fbEventsRef = null; }
+      if (!fbDb || !roomCode) return;
+      try {
+        const roomRef = fbDb.ref(`rooms/${roomCode}/events`);
+        roomRef.remove(); // start fresh for this room code
+        fbEventsRef = roomRef;
+        fbEventsRef.on('child_added', snap => {
+          const msg = snap.val();
+          if (msg) handleIncomingRoomEvent(msg);
+        });
+      } catch (e) {
+        console.warn('Firebase listen error:', e);
+      }
+    }
+
+    if (bc) {
+      bc.onmessage = (e) => handleIncomingRoomEvent(e.data);
     }
 
     /* ==================== WEB AUDIO: 6 UNIQUE PLAYER BUZZER SOUNDS ==================== */
@@ -811,12 +865,12 @@
     }
     function playBuzzerSound(slotIdx) {
       const i = slotIdx % 6;
-      if (i === 0) { playTone(660, 0.14, 'sine', 0.18); setTimeout(() => playTone(880, 0.22, 'sine', 0.18), 110); } // Classic Ding-Dong
-      else if (i === 1) { playTone(1200, 0.22, 'sawtooth', 0.13, 180); } // Retro Arcade Laser
-      else if (i === 2) { [440, 554, 659].forEach(f => playTone(f, 0.28, 'sawtooth', 0.08)); } // Airhorn Fanfare
-      else if (i === 3) { playTone(260, 0.09, 'square', 0.12, 90); setTimeout(() => playTone(480, 0.12, 'triangle', 0.14, 150), 80); } // DJ Vinyl Scratch
-      else if (i === 4) { playTone(560, 0.09, 'square', 0.14); setTimeout(() => playTone(800, 0.09, 'square', 0.14), 95); } // Funky Cowbell Pop
-      else { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => playTone(f, 0.12, 'triangle', 0.14), k * 55)); } // Synth Level-Up
+      if (i === 0) { playTone(660, 0.14, 'sine', 0.18); setTimeout(() => playTone(880, 0.22, 'sine', 0.18), 110); }
+      else if (i === 1) { playTone(1200, 0.22, 'sawtooth', 0.13, 180); }
+      else if (i === 2) { [440, 554, 659].forEach(f => playTone(f, 0.28, 'sawtooth', 0.08)); }
+      else if (i === 3) { playTone(260, 0.09, 'square', 0.12, 90); setTimeout(() => playTone(480, 0.12, 'triangle', 0.14, 150), 80); }
+      else if (i === 4) { playTone(560, 0.09, 'square', 0.14); setTimeout(() => playTone(800, 0.09, 'square', 0.14), 95); }
+      else { [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => playTone(f, 0.12, 'triangle', 0.14), k * 55)); }
     }
     function sfxCorrect() { playTone(523, 0.1); setTimeout(() => playTone(659, 0.1), 85); setTimeout(() => playTone(784, 0.24), 170); }
     function sfxWrong() { playTone(185, 0.25, 'sawtooth', 0.14); setTimeout(() => playTone(140, 0.34, 'sawtooth', 0.14), 130); }
@@ -863,7 +917,7 @@
       if (guessWord.length >= 3 && soundex(guessWord) === soundex(targetWord)) return true;
       const dist = levenshtein(guessWord, targetWord);
       const maxLen = Math.max(guessWord.length, targetWord.length);
-      return (1 - dist / maxLen) >= 0.68; // ~32% typo tolerance
+      return (1 - dist / maxLen) >= 0.68;
     }
 
     function phraseMatches(guessRaw, targetRaw) {
@@ -879,6 +933,8 @@
 
     /* ==================== INIT ==================== */
     window.addEventListener('DOMContentLoaded', () => {
+      initFirebase(state.firebaseUrl);
+      document.getElementById('fb-url-input').value = state.firebaseUrl;
       spawnBackgroundGlyphs();
       renderEraStickers();
       buildEqBars();
@@ -996,6 +1052,7 @@
       const qr = document.getElementById('qr-container'); qr.innerHTML = '';
       if (typeof QRCode !== 'undefined') new QRCode(qr, { text: joinUrl, width: 144, height: 144, colorDark: '#2A0B52', colorLight: '#FFFFFF' });
       else qr.innerHTML = `<div class="w-36 h-36 flex items-center justify-center font-display font-bold text-plum">${state.roomCode}</div>`;
+      listenToRoomOnTV(state.roomCode);
       if (!state.players.length) state.players = [createPlayer('Dad', 'robot', 'adult'), createPlayer('Son', 'cat', 'kid')];
       renderLobbyPlayers(); showScreen('screen-lobby');
     }
@@ -1112,29 +1169,40 @@
       document.getElementById('ctrl-my-name').textContent = name;
       document.getElementById('ctrl-join-card').classList.add('hidden');
       document.getElementById('ctrl-active-card').classList.remove('hidden'); document.getElementById('ctrl-active-card').classList.add('flex');
-      if (bc) bc.postMessage({ room: state.roomCode, type: 'join', name, avatar: state.ctrlAvatarId, playerType: state.ctrlType });
+      sendRoomEvent({ room: state.roomCode, type: 'join', name, avatar: state.ctrlAvatarId, playerType: state.ctrlType });
     }
     function ctrlBuzzIn() {
       const name = document.getElementById('ctrl-my-name').textContent;
       document.getElementById('ctrl-status-text').textContent = 'BUZZED IN! Speak or type!';
-      if (bc) bc.postMessage({ room: state.roomCode, type: 'buzz', name });
+      sendRoomEvent({ room: state.roomCode, type: 'buzz', name });
     }
     function ctrlSendGuess() {
       const txt = document.getElementById('ctrl-guess-input').value.trim();
       if (!txt) return;
-      if (bc) bc.postMessage({ room: state.roomCode, type: 'answer', text: txt });
+      sendRoomEvent({ room: state.roomCode, type: 'answer', text: txt });
       document.getElementById('ctrl-guess-input').value = '';
       document.getElementById('ctrl-status-text').textContent = 'Sent to TV!';
     }
-    function sendHype(emoji) { spawnHype(emoji); if (bc) bc.postMessage({ room: state.roomCode, type: 'hype', emoji }); }
+    function sendHype(emoji) { spawnHype(emoji); sendRoomEvent({ room: state.roomCode, type: 'hype', emoji }); }
     function copyJoinUrl() {
       const url = `${window.location.origin}${window.location.pathname}?mode=join&room=${state.roomCode}`;
       const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
       showToast('Join link copied!');
     }
-    function openFirebaseModal() { document.getElementById('firebase-modal').classList.remove('hidden'); }
+    function openFirebaseModal() {
+      document.getElementById('fb-url-input').value = state.firebaseUrl;
+      document.getElementById('firebase-modal').classList.remove('hidden');
+    }
     function closeFirebaseModal() { document.getElementById('firebase-modal').classList.add('hidden'); }
-    function saveFirebaseUrl() { state.firebaseUrl = document.getElementById('fb-url-input').value.trim(); closeFirebaseModal(); showToast('Cloud URL saved!'); }
+    function saveFirebaseUrl() {
+      const url = document.getElementById('fb-url-input').value.trim();
+      localStorage.setItem('needledrop_fb_url', url);
+      state.firebaseUrl = url;
+      const ok = initFirebase(url);
+      if (ok && state.mode === 'tv' && state.roomCode) listenToRoomOnTV(state.roomCode);
+      closeFirebaseModal();
+      showToast(ok ? 'Cloud sync connected!' : 'Cloud URL saved!');
+    }
 
     /* ==================== GAME ENGINE ==================== */
     async function startMatch() {
@@ -1443,7 +1511,6 @@
     function hostOverride(withArtistBonus) {
       if (!state.lastOutcome || state.lastOutcome.songOk) return;
       const cfg = currentRoundCfg(), p = state.players[state.lastOutcome.playerIdx];
-      // Undo the miss penalty and award full points
       const award = Math.abs(state.lastOutcome.delta) + cfg.songPts + (state.usedBlindMode ? 3 : 0) + (withArtistBonus ? cfg.artistPts : 0);
       p.score += award; p.totalWon++; p.totalMissed = Math.max(0, p.totalMissed - 1);
       if (withArtistBonus) p.artistBonuses++;
@@ -1468,7 +1535,6 @@
       state.songInRound++;
       if (state.songInRound < cfg.songs) { setupNextSong(); return; }
       if (state.roundIdx >= ROUND_CONFIGS.length - 1) { showPodium(); return; }
-      // Halftime Leaderboard Ladder
       const sorted = [...state.players].sort((a, b) => b.score - a.score);
       document.getElementById('ladder-heading').textContent = `Round ${cfg.num}: ${cfg.name} Complete!`;
       document.getElementById('ladder-rows').innerHTML = sorted.map((p, i) => `
