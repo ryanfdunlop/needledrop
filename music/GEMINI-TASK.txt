@@ -1,0 +1,5 @@
+Use our existing Android Song Trivia conversation. Work only on music data. Do not regenerate index.html or change the app, Firebase, scoring or UI. Give me one downloadable plain JSON file named packs.json with no code fences or explanation inside the file.
+
+Exact schema example {"Christmas classics":[{"title":"Last Christmas","artist":"Wham!","aliases":[]}],"90s hits":[{"title":"Believe","artist":"Cher","aliases":[]}]}.
+
+Supply 30 distinct recognizable family-party recording choices per category, with real title and correct performing artist. No lyrics, IDs, URLs, dates, playlists, compilations, karaoke, medleys, remix labels, tribute artists, metadata suffixes, duplicates or invented tracks. Christmas may include authentic titles containing Christmas. For 90s hits use songs originally released in 1990–1999. Vary eras within Christmas and genres within the 90s. Avoid explicit recordings. Aliases are optional distinctive short forms of the title only, never a generic word like Christmas. This is candidate data for later playback verification. Check valid JSON, distinct titles and exact keys before returning it.

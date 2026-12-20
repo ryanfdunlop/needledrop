@@ -1,0 +1,103 @@
+/* NeedleDrop • Animated Scenes Module (uses existing /cast.png 5x5 portrait atlas) */
+.nd-scene{position:relative;overflow:hidden;border-radius:20px;isolation:isolate;background:radial-gradient(ellipse at 50% 0%,#9e245c,#2a0d38 72%);min-height:42vh;display:flex;align-items:center;justify-content:center;padding:3vh 2vw}
+.nd-scene .spot{position:absolute;inset:-40% -20% auto;height:90%;pointer-events:none;background:conic-gradient(from 160deg at 50% 0%,transparent 0deg,#ffda3938 14deg,transparent 28deg,transparent 40deg,#7ffbd62b 52deg,transparent 66deg);animation:ndSpotSwing 5.5s ease-in-out infinite alternate;z-index:-1}
+@keyframes ndSpotSwing{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}
+
+.nd-floor{position:absolute;left:-10%;right:-10%;bottom:0;height:28%;background:repeating-linear-gradient(90deg,#ffda3918 0 18px,transparent 18px 36px),linear-gradient(180deg,transparent,#12041f 92%);transform:perspective(420px) rotateX(48deg);transform-origin:bottom;z-index:-1;pointer-events:none}
+
+.nd-troupe{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,2.2vw,30px);width:100%;max-width:1100px}
+.nd-dancer{position:relative;display:flex;flex-direction:column;align-items:center}
+.nd-dancer .nd-ring{position:absolute;bottom:-8px;width:82%;height:14px;border-radius:50%;background:radial-gradient(ellipse,#ffda3966,transparent 72%);animation:ndShadowPulse var(--beat,.52s) ease-in-out infinite alternate}
+.nd-dancer .portrait{width:min(14vw,155px);aspect-ratio:1;border-radius:28%;background:#300d36 url(/cast.png) no-repeat;background-size:505% 505%;box-shadow:0 0 0 4px #ffda39,0 8px 0 2px #9e223d,0 16px 26px #0f031c99;transform-origin:center bottom;will-change:transform}
+
+/* 1. Turntable Club Party (Lobby / Idle Showcase) */
+.scene-lobby .nd-dancer:nth-child(1) .portrait{animation:ndBounceA .54s ease-in-out infinite alternate}
+.scene-lobby .nd-dancer:nth-child(2) .portrait{animation:ndBounceB .48s .1s ease-in-out infinite alternate}
+.scene-lobby .nd-dancer:nth-child(3) .portrait{animation:ndBounceC .58s .2s ease-in-out infinite alternate}
+.scene-lobby .nd-dancer:nth-child(4) .portrait{animation:ndBounceA .52s .15s ease-in-out infinite alternate-reverse}
+.scene-lobby .nd-dancer:nth-child(5) .portrait{animation:ndBounceB .6s .05s ease-in-out infinite alternate-reverse}
+@keyframes ndBounceA{from{transform:translateY(0) rotate(-7deg) scale(1)}to{transform:translateY(-22px) rotate(7deg) scale(1.04)}}
+@keyframes ndBounceB{from{transform:translateY(0) scale(1.03,.95) rotate(5deg)}to{transform:translateY(-30px) scale(.96,1.06) rotate(-5deg)}}
+@keyframes ndBounceC{from{transform:translateX(-10px) translateY(0) rotate(-10deg)}to{transform:translateX(10px) translateY(-18px) rotate(10deg)}}
+@keyframes ndShadowPulse{from{transform:scale(1);opacity:.8}to{transform:scale(.68);opacity:.35}}
+
+/* 2. Explosive DOUBLE HIT Encore */
+.scene-doublehit{background:radial-gradient(ellipse at 50% 45%,#ff9e2b,#a81d48 52%,#22082e 90%)}
+.scene-doublehit .nd-dancer .portrait{box-shadow:0 0 0 6px #fff07a,0 0 34px #ffda39aa,0 10px 0 #b8371c;animation:ndDoubleJump .42s cubic-bezier(.2,1.6,.4,1) infinite alternate}
+.scene-doublehit .nd-burst{position:absolute;inset:-60vmax;background:repeating-conic-gradient(#ffda3928 0deg 8deg,transparent 8deg 18deg);animation:ndSpin 14s linear infinite;z-index:-2;pointer-events:none}
+@keyframes ndDoubleJump{from{transform:translateY(0) scale(1.08,.92) rotate(-9deg)}to{transform:translateY(-44px) scale(.95,1.1) rotate(9deg)}}
+@keyframes ndSpin{to{transform:rotate(360deg)}}
+
+/* 3. Dramatic Steal Face-Off */
+.scene-steal{background:radial-gradient(ellipse at 50% 50%,#731232,#1c0524 78%)}
+.scene-steal .nd-dancer.missed .portrait{filter:grayscale(.72);animation:ndMissSlump .6s ease-in-out 2;box-shadow:0 0 0 4px #ff6b57,0 8px 0 #5e1129}
+.scene-steal .nd-dancer.stealer .portrait{animation:ndStealHop .44s ease-in-out infinite alternate;box-shadow:0 0 0 5px #7ffbd6,0 0 28px #7ffbd677,0 8px 0 #1f6b5d}
+@keyframes ndMissSlump{0%,100%{transform:rotate(-8deg) translateY(0)}25%{transform:translateX(-12px) rotate(-15deg)}75%{transform:translateX(12px) rotate(4deg)}}
+@keyframes ndStealHop{from{transform:translateY(0) scale(1)}to{transform:translateY(-26px) scale(1.06) rotate(-4deg)}}
+
+/* 4. Final Winners Podium Party */
+.scene-podium .nd-podium-slot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:18px 16px 14px;border-radius:18px 18px 6px 6px;background:linear-gradient(180deg,#5f235b,#240a33);border:2px solid #ffd88d55;box-shadow:0 12px 26px #0c021799;min-width:130px}
+.scene-podium .nd-podium-slot.gold{border-color:#ffda39;min-height:240px;box-shadow:0 0 0 3px #ffda3966,0 0 32px #ffda3944}
+.scene-podium .nd-podium-slot.silver{border-color:#dce5ef;min-height:190px}
+.scene-podium .nd-podium-slot.bronze{border-color:#f09f5e;min-height:155px}
+.scene-podium .gold .portrait{animation:ndDoubleJump .46s ease-in-out infinite alternate}
+.scene-podium .silver .portrait{animation:ndBounceA .6s ease-in-out infinite alternate}
+.scene-podium .bronze .portrait{animation:ndBounceC .68s ease-in-out infinite alternate}
+
+@media(prefers-reduced-motion:reduce){
+ .nd-scene *, .nd-scene *:before{animation:none!important}
+}
+
+/* ---- Claude integration fit (TV stage sizing), added 2026-12-19 ---- */
+.tv .stage .art .nd-scene{width:100%;min-height:52vh}
+.tv .stage .art .nd-troupe .portrait{width:min(7.6vw,13.5vh);height:auto}
+.tv .stage .art .scene-doublehit .portrait,.tv .stage .art .scene-steal .portrait{width:min(30vw,42vh)}
+.tv .stage .art .scene-podium{align-items:flex-end}
+
+/* ---- Claude: full-screen clip overlay (TV), 2026-12-19 ---- */
+#ndClip{position:fixed;inset:0;z-index:50;background:#12041f;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+#ndClip.on{opacity:1;visibility:visible;transition:opacity .35s}
+#ndClip video{width:100%;height:100%;object-fit:cover;display:block}
+#ndClip .cap{position:absolute;left:0;right:0;bottom:6vh;text-align:center;font-weight:900;font-size:7vh;letter-spacing:.06em;color:#ffda39;text-shadow:0 .5vh 0 #9e223d,0 0 3vh #000c}
+
+/* ---- Claude: troupe fits any width, dancers stand on the floor, 2026-12-19 ---- */
+.tv .stage .art .nd-troupe{flex-wrap:nowrap;padding:0 1vw}
+.tv .stage .art .nd-troupe .nd-dancer{flex:1 1 0;min-width:0;max-width:155px}
+.tv .stage .art .nd-troupe .portrait{width:100%}
+.tv .stage .art .scene-lobby{align-items:flex-end;padding-bottom:11vh}
+
+/* ---- Claude: game settings panel (phone) + TV rules line, 2026-12-19 ---- */
+.rules{margin:14px 0;text-align:left}
+.rules label{display:block;margin:12px 0 4px;font-size:13px;letter-spacing:.06em;opacity:.85}
+.rules select{width:100%;font-size:17px;padding:10px;border-radius:12px}
+.rules small{display:block;margin-top:6px}
+.tvRules{text-align:center;font-size:2vh;letter-spacing:.12em;opacity:.8;margin-top:1vh}
+
+/* ---- Claude: music picker + menu, 2026-12-19 ---- */
+.groups{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.groups button{flex:1 1 40%}
+.catGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+.catGrid button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.catGrid button small{display:block;font-size:12px;opacity:.75;margin-top:4px}
+.custom{margin:10px 0}
+
+/* ---- Claude: answer screen, big speak button, 2026-12-19 ---- */
+button.speak{display:block;width:100%;font-size:24px;padding:22px 16px;margin:14px 0 6px;border-radius:22px}
+
+.row:has(#guess){display:flex;gap:10px;align-items:stretch}.row:has(#guess) input{flex:1 1 auto;min-width:0}.row:has(#guess) button{flex:0 0 auto}
+.catGrid button small{color:inherit;opacity:.7;font-weight:600}
+.rules summary{font-size:15px;line-height:1.35}
+
+.joinHelp{font-size:1.9vh;opacity:.85;max-width:44vh;margin:1vh auto 0;line-height:1.35}
+
+/* ---- Claude: clean phone layout + live score strip, 2026-12-19 ---- */
+body:not(.tv) .scoreStrip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px -4vw 8px;padding:0 4vw}
+body:not(.tv) .scoreStrip::-webkit-scrollbar{display:none}
+body:not(.tv) .scoreStrip>span{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:999px;background:#ffffff14;font-size:14px;white-space:nowrap}
+body:not(.tv) .scoreStrip>span.me{background:#ffda3933;box-shadow:inset 0 0 0 2px #ffda39}
+body:not(.tv) .scoreStrip b{font-size:12px;opacity:.7}
+body:not(.tv) .scoreStrip i{font-style:normal;font-weight:900;color:#ffda39}
+body:not(.tv) .scoreStrip .portrait{width:24px;box-shadow:none}
+body:not(.tv) .action{margin-top:4px}
+body:not(.tv) .action h1{margin:6px 0 4px}
+body:not(.tv) .legend{margin:6px 0}

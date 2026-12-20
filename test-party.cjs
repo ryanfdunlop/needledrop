@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),{party,match}=require('./party.cjs');
+const fs=require('node:fs');
+new Function(fs.readFileSync('web/party.html','utf8').split('<script>')[1].split('</script>')[0]);
+const g=party('123456',async t=>'https://example.com/clip');
+assert(!match('Christmas','Last Christmas'));
+assert(match('Smels Like Teen Spirt Nirvana','Smells Like Teen Spirit'));
+const a=g({action:'join',name:'DJ'}),b=g({action:'join',name:'B'});
+assert.throws(()=>g({...b,action:'host',pin:'456'}));
+assert(!g({...b,action:'reset'}).admin);
+assert(g({...a,action:'host',pin:'123456'}).admin);
+g({...a,action:'start',theme:'90s hits',count:8});
+setImmediate(()=>{
+const s=g({});assert.equal(s.phase,'playing');
+const cmd=(who,action,extras={})=>g({key:who.key,serial:s.serial,clip:s.clip,action,...extras});
+assert(cmd(a,'buzz').mine);assert(!cmd(b,'buzz').mine);
+assert.equal(cmd(a,'choices').options.length,8);
+assert.equal(cmd(b,'choices').options.length,0);
+assert.equal(cmd(a,'reduce').options.length,6);
+assert.equal(cmd(b,'guess',{text:'test'}).phase,'answer');
+assert.equal(cmd(a,'reduce').options.length,4);
+assert.equal(cmd(a,'reduce').options.length,2);
+console.log('Controller and syntax tests passed');
+const h=party('123456',async t=>'https://example.com/clip');
+let p=h({action:'join',name:'A'}),q=h({action:'join',name:'B'});
+h({...p,action:'host',pin:'123456'});h({...p,action:'settings',value:{floor:false}});h({...p,action:'start',theme:'Christmas classics'});
+setImmediate(()=>{
+const s=h({});const act=(u,action)=>h({key:u.key,serial:s.serial,clip:s.clip,action,text:'Christmas'});
+act(p,'buzz');const r=act(p,'guess');assert.equal(r.phase,'steal');assert(!r.answer);
+assert.equal(act(p,'guess').players[0].score,-10);
+assert.equal(act(q,'steal').phase,'steal');assert.equal(act(p,'steal').phase,'playing');
+assert(!act(p,'buzz').mine);console.log('Steal, lockout, host and repeat-answer checks passed');
+});
+});

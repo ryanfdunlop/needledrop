@@ -1,0 +1,349 @@
+{
+  "Christmas classics": [
+    {
+      "title": "All I Want for Christmas Is You",
+      "artist": "Mariah Carey",
+      "aliases": []
+    },
+    {
+      "title": "Last Christmas",
+      "artist": "Wham!",
+      "aliases": []
+    },
+    {
+      "title": "Rockin' Around the Christmas Tree",
+      "artist": "Brenda Lee",
+      "aliases": [
+        "Rocking Around the Christmas Tree"
+      ]
+    },
+    {
+      "title": "Jingle Bell Rock",
+      "artist": "Bobby Helms",
+      "aliases": []
+    },
+    {
+      "title": "It's the Most Wonderful Time of the Year",
+      "artist": "Andy Williams",
+      "aliases": [
+        "Most Wonderful Time of the Year"
+      ]
+    },
+    {
+      "title": "Feliz Navidad",
+      "artist": "José Feliciano",
+      "aliases": []
+    },
+    {
+      "title": "It's Beginning to Look a Lot Like Christmas",
+      "artist": "Michael Bublé",
+      "aliases": [
+        "Beginning to Look a Lot Like Christmas"
+      ]
+    },
+    {
+      "title": "White Christmas",
+      "artist": "Bing Crosby",
+      "aliases": []
+    },
+    {
+      "title": "The Christmas Song (Merry Christmas to You)",
+      "artist": "Nat King Cole",
+      "aliases": [
+        "The Christmas Song",
+        "Chestnuts Roasting on an Open Fire"
+      ]
+    },
+    {
+      "title": "A Holly Jolly Christmas",
+      "artist": "Burl Ives",
+      "aliases": [
+        "Holly Jolly Christmas"
+      ]
+    },
+    {
+      "title": "Sleigh Ride",
+      "artist": "The Ronettes",
+      "aliases": []
+    },
+    {
+      "title": "Santa Tell Me",
+      "artist": "Ariana Grande",
+      "aliases": []
+    },
+    {
+      "title": "Underneath the Tree",
+      "artist": "Kelly Clarkson",
+      "aliases": []
+    },
+    {
+      "title": "Mistletoe",
+      "artist": "Justin Bieber",
+      "aliases": []
+    },
+    {
+      "title": "Let It Snow! Let It Snow! Let It Snow!",
+      "artist": "Frank Sinatra",
+      "aliases": [
+        "Let It Snow"
+      ]
+    },
+    {
+      "title": "Blue Christmas",
+      "artist": "Elvis Presley",
+      "aliases": []
+    },
+    {
+      "title": "Have Yourself a Merry Little Christmas",
+      "artist": "Judy Garland",
+      "aliases": []
+    },
+    {
+      "title": "Run Rudolph Run",
+      "artist": "Chuck Berry",
+      "aliases": []
+    },
+    {
+      "title": "Happy Xmas (War Is Over)",
+      "artist": "John Lennon & Yoko Ono",
+      "aliases": [
+        "Happy Christmas (War Is Over)",
+        "War Is Over"
+      ]
+    },
+    {
+      "title": "Wonderful Christmastime",
+      "artist": "Paul McCartney",
+      "aliases": []
+    },
+    {
+      "title": "Santa Baby",
+      "artist": "Eartha Kitt",
+      "aliases": []
+    },
+    {
+      "title": "Frosty the Snowman",
+      "artist": "Jimmy Durante",
+      "aliases": []
+    },
+    {
+      "title": "Rudolph the Red-Nosed Reindeer",
+      "artist": "Gene Autry",
+      "aliases": []
+    },
+    {
+      "title": "Step Into Christmas",
+      "artist": "Elton John",
+      "aliases": []
+    },
+    {
+      "title": "Christmas (Baby Please Come Home)",
+      "artist": "Darlene Love",
+      "aliases": [
+        "Baby Please Come Home"
+      ]
+    },
+    {
+      "title": "Mele Kalikimaka",
+      "artist": "Bing Crosby & The Andrews Sisters",
+      "aliases": [
+        "Mele Kalikimaka (Merry Christmas)"
+      ]
+    },
+    {
+      "title": "Snowman",
+      "artist": "Sia",
+      "aliases": []
+    },
+    {
+      "title": "You're a Mean One, Mr. Grinch",
+      "artist": "Thurl Ravenscroft",
+      "aliases": [
+        "Mr. Grinch",
+        "Mean One Mr. Grinch"
+      ]
+    },
+    {
+      "title": "Do They Know It's Christmas?",
+      "artist": "Band Aid",
+      "aliases": []
+    },
+    {
+      "title": "Fairytale of New York",
+      "artist": "The Pogues feat. Kirsty MacColl",
+      "aliases": []
+    }
+  ],
+  "90s hits": [
+    {
+      "title": "Smells Like Teen Spirit",
+      "artist": "Nirvana",
+      "aliases": []
+    },
+    {
+      "title": "Wannabe",
+      "artist": "Spice Girls",
+      "aliases": []
+    },
+    {
+      "title": "I Will Always Love You",
+      "artist": "Whitney Houston",
+      "aliases": []
+    },
+    {
+      "title": "...Baby One More Time",
+      "artist": "Britney Spears",
+      "aliases": [
+        "Baby One More Time",
+        "Hit Me Baby One More Time"
+      ]
+    },
+    {
+      "title": "My Heart Will Go On",
+      "artist": "Céline Dion",
+      "aliases": []
+    },
+    {
+      "title": "Wonderwall",
+      "artist": "Oasis",
+      "aliases": []
+    },
+    {
+      "title": "No Scrubs",
+      "artist": "TLC",
+      "aliases": []
+    },
+    {
+      "title": "Waterfalls",
+      "artist": "TLC",
+      "aliases": []
+    },
+    {
+      "title": "I Want It That Way",
+      "artist": "Backstreet Boys",
+      "aliases": []
+    },
+    {
+      "title": "Believe",
+      "artist": "Cher",
+      "aliases": []
+    },
+    {
+      "title": "Torn",
+      "artist": "Natalie Imbruglia",
+      "aliases": []
+    },
+    {
+      "title": "Iris",
+      "artist": "Goo Goo Dolls",
+      "aliases": []
+    },
+    {
+      "title": "Creep",
+      "artist": "Radiohead",
+      "aliases": []
+    },
+    {
+      "title": "Zombie",
+      "artist": "The Cranberries",
+      "aliases": []
+    },
+    {
+      "title": "Don't Speak",
+      "artist": "No Doubt",
+      "aliases": [
+        "Dont Speak"
+      ]
+    },
+    {
+      "title": "Killing Me Softly with His Song",
+      "artist": "Fugees",
+      "aliases": [
+        "Killing Me Softly"
+      ]
+    },
+    {
+      "title": "Gangsta's Paradise",
+      "artist": "Coolio feat. L.V.",
+      "aliases": [
+        "Gangstas Paradise"
+      ]
+    },
+    {
+      "title": "Ice Ice Baby",
+      "artist": "Vanilla Ice",
+      "aliases": []
+    },
+    {
+      "title": "U Can't Touch This",
+      "artist": "MC Hammer",
+      "aliases": [
+        "Can't Touch This",
+        "Cant Touch This"
+      ]
+    },
+    {
+      "title": "Vogue",
+      "artist": "Madonna",
+      "aliases": []
+    },
+    {
+      "title": "Losing My Religion",
+      "artist": "R.E.M.",
+      "aliases": []
+    },
+    {
+      "title": "Black Hole Sun",
+      "artist": "Soundgarden",
+      "aliases": []
+    },
+    {
+      "title": "Under the Bridge",
+      "artist": "Red Hot Chili Peppers",
+      "aliases": []
+    },
+    {
+      "title": "All Star",
+      "artist": "Smash Mouth",
+      "aliases": []
+    },
+    {
+      "title": "Livin' la Vida Loca",
+      "artist": "Ricky Martin",
+      "aliases": [
+        "Living la Vida Loca"
+      ]
+    },
+    {
+      "title": "Macarena (Bayside Boys Mix)",
+      "artist": "Los del Río",
+      "aliases": [
+        "Macarena"
+      ]
+    },
+    {
+      "title": "Jump Around",
+      "artist": "House of Pain",
+      "aliases": []
+    },
+    {
+      "title": "Genie in a Bottle",
+      "artist": "Christina Aguilera",
+      "aliases": []
+    },
+    {
+      "title": "Bitter Sweet Symphony",
+      "artist": "The Verve",
+      "aliases": [
+        "Bittersweet Symphony"
+      ]
+    },
+    {
+      "title": "Semi-Charmed Life",
+      "artist": "Third Eye Blind",
+      "aliases": [
+        "Semi Charmed Life"
+      ]
+    }
+  ]
+}

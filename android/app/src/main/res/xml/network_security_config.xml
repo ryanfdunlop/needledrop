@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEBUG BUILD: cleartext allowed so the TV can reach the laptop on home Wi-Fi.
+     The app itself only accepts http:// for private LAN hosts; everything else must be https.
+     Production: set cleartextTrafficPermitted="false". TLS uses system CAs only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors><certificates src="system" /></trust-anchors>
+    </base-config>
+</network-security-config>

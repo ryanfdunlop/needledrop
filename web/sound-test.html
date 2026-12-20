@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeedleDrop Audio Engine — Sound Test Console</title>
+  <style>
+    :root {
+      --bg: #120922;
+      --card: #1E1038;
+      --border: #3B206D;
+      --accent: #FF2EA6;
+      --yellow: #FFD426;
+      --cyan: #00E5FF;
+      --mint: #18E08F;
+      --text: #FFFFFF;
+      --muted: #B8A6D9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #2C1654 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: 0.01em; }
+    h1 span { color: var(--yellow); }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .controls-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: center;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--cyan);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .action-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 2px solid #0E051E;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      box-shadow: 0 4px 0 #0E051E;
+    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0E051E; }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-mute { background: var(--yellow); color: #1A0635; }
+    .btn-mute.muted { background: #F43F5E; color: #FFFFFF; }
+    .btn-stop { background: #334155; color: #FFFFFF; }
+    .section-title {
+      font-size: 1.15rem;
+      margin: 22px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--yellow);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .sound-btn {
+      text-align: left;
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0E051E;
+      transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .sound-btn:hover { border-color: var(--cyan); background: #29164D; }
+    .sound-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0E051E; }
+    .sound-btn .tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      color: var(--bg);
+      background: var(--mint);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .sound-btn.fx .tag { background: var(--cyan); }
+    .sound-btn .label { display: block; font-weight: 800; font-size: 0.95rem; }
+    .sound-btn .id { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; font-family: monospace; }
+    #status {
+      font-size: 0.85rem;
+      color: var(--mint);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1><span>NeedleDrop</span> Audio Engine Test Console</h1>
+        <p class="subtitle">Click any sound to audition &bull; 30 Buzzers + 13 Game-Show Effects &bull; Zero External Assets</p>
+      </div>
+      <div id="status">Ready (click any button to unlock audio)</div>
+    </header>
+
+    <section class="controls-card">
+      <div class="slider-group">
+        <label for="master-vol">Master Volume <span id="master-val">85%</span></label>
+        <input id="master-vol" type="range" min="0" max="1" step="0.01" value="0.85" />
+      </div>
+      <div class="slider-group">
+        <label for="buzzer-vol">Buzzer Volume <span id="buzzer-val">90%</span></label>
+        <input id="buzzer-vol" type="range" min="0" max="1" step="0.01" value="0.90" />
+      </div>
+      <div class="slider-group">
+        <label for="effects-vol">Effects Volume <span id="effects-val">80%</span></label>
+        <input id="effects-vol" type="range" min="0" max="1" step="0.01" value="0.80" />
+      </div>
+      <div class="action-btns">
+        <button id="mute-btn" class="btn btn-mute" type="button">Mute: OFF</button>
+        <button id="stop-btn" class="btn btn-stop" type="button">Stop All</button>
+      </div>
+    </section>
+
+    <h2 class="section-title">30 Player Buzzer Sounds</h2>
+    <div id="buzzer-grid" class="grid"></div>
+
+    <h2 class="section-title">13 Game-Show Sound Effects</h2>
+    <div id="effects-grid" class="grid"></div>
+  </div>
+
+  <script src="sound-engine.js"></script>
+  <script>
+    (function () {
+      var audio = window.NeedleDropAudio;
+      var statusEl = document.getElementById('status');
+      var muted = false;
+
+      function setStatus(msg) { statusEl.textContent = msg; }
+
+      // Volume Sliders
+      function bindSlider(id, valId, setter) {
+        var input = document.getElementById(id);
+        var val = document.getElementById(valId);
+        input.addEventListener('input', function () {
+          var v = parseFloat(input.value);
+          val.textContent = Math.round(v * 100) + '%';
+          setter(v);
+        });
+      }
+      bindSlider('master-vol', 'master-val', function (v) { audio.setMasterVolume(v); });
+      bindSlider('buzzer-vol', 'buzzer-val', function (v) { audio.setBuzzerVolume(v); });
+      bindSlider('effects-vol', 'effects-val', function (v) { audio.setEffectsVolume(v); });
+
+      var muteBtn = document.getElementById('mute-btn');
+      muteBtn.addEventListener('click', function () {
+        muted = !muted;
+        audio.setMuted(muted);
+        muteBtn.textContent = 'Mute: ' + (muted ? 'ON' : 'OFF');
+        muteBtn.classList.toggle('muted', muted);
+        setStatus(muted ? 'Audio muted' : 'Audio active');
+      });
+
+      document.getElementById('stop-btn').addEventListener('click', function () {
+        audio.stopAll();
+        setStatus('Stopped all active sounds');
+      });
+
+      // Render 30 Buzzers
+      var buzzerGrid = document.getElementById('buzzer-grid');
+      audio.listBuzzers().forEach(function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sound-btn';
+        btn.innerHTML =
+          '<span class="tag">' + b.category + '</span>' +
+          '<span class="label">' + b.name + '</span>' +
+          '<span class="id">' + b.id + '</span>';
+        btn.addEventListener('click', function () {
+          audio.unlock();
+          audio.previewBuzzer(b.id);
+          setStatus('Playing buzzer: ' + b.name);
+        });
+        buzzerGrid.appendChild(btn);
+      });
+
+      // Render 13 Game-Show Effects
+      var effectsList = [
+        { id: 'player-joins', name: 'Player Joins' },
+        { id: 'player-ready', name: 'Player Ready' },
+        { id: 'round-introduction', name: 'Round Introduction' },
+        { id: 'countdown', name: 'Countdown Tick' },
+        { id: 'correct-answer', name: 'Correct Answer' },
+        { id: 'incorrect-answer', name: 'Incorrect Answer' },
+        { id: 'unassisted-correct-bonus', name: 'Unassisted Correct Bonus' },
+        { id: 'song-and-artist-jackpot', name: 'Song & Artist Jackpot' },
+        { id: 'choice-elimination', name: 'Choice Elimination' },
+        { id: 'steal-opportunity', name: 'Steal Opportunity' },
+        { id: 'leaderboard-movement', name: 'Leaderboard Movement' },
+        { id: 'final-victory', name: 'Final Victory' },
+        { id: 'button-press', name: 'Button Press' }
+      ];
+      var fxGrid = document.getElementById('effects-grid');
+      effectsList.forEach(function (fx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sound-btn fx';
+        btn.innerHTML =
+          '<span class="tag">Effect</span>' +
+          '<span class="label">' + fx.name + '</span>' +
+          '<span class="id">' + fx.id + '</span>';
+        btn.addEventListener('click', function () {
+          audio.unlock();
+          audio.playEffect(fx.id);
+          setStatus('Playing effect: ' + fx.name);
+        });
+        fxGrid.appendChild(btn);
+      });
+    })();
+  </script>
+</body>
+</html>

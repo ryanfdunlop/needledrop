@@ -1,0 +1,7 @@
+# Never commit: microphone/https private key, local backups, raw Gemini drops, Android build output
+cert/
+backups/
+gemini-assets/
+android/build/
+*.keystore
+node_modules/
